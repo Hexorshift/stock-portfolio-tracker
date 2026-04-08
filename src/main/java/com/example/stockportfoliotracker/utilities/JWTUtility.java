@@ -1,8 +1,8 @@
 package com.example.stockportfoliotracker.utilities;
 
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
@@ -10,8 +10,12 @@ import java.util.Date;
 
 @Component
 public class JWTUtility {
-    private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-    
+    private final Key key;
+
+    public JWTUtility(@Value("${jwt.secret}") String secret) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+    }
+
     public String generateToken(String email) {
         return Jwts.builder().setSubject(email)
                 .setIssuedAt(new Date())
